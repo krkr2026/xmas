@@ -73,6 +73,10 @@ dialog.reading{padding:0;background:white;width:min(800px,100vw);max-height:96dv
 .novel{padding:0 6% 2em;color:#222;font-size:19px}
 .novel p{font:inherit;font-family:serif;line-height:1.95;white-space:pre-wrap;margin:0 0 1em;overflow-wrap:anywhere}
 .novel h3{text-align:center;margin:1.5em 0;color:#913631;font-size:1.12em}
+
+.cover.bookCover{aspect-ratio:4/5;background:#000}
+.novel .front{width:min(100%,360px);height:auto;margin:1.3em auto}
+.summary,.endnotes{white-space:pre-line;line-height:1.85;font-family:serif;color:#813330;margin:1.4em 0;padding:1em 0;border-block:1px solid #dcbaba}
 </style>
 <div id="entry"><div id="toy">
 <canvas id="pixel" width="1500" height="1500" aria-hidden="true"></canvas>
@@ -92,7 +96,7 @@ dialog.reading{padding:0;background:white;width:min(800px,100vw);max-height:96dv
 <div id="pins"></div></div>
 <div class="actions"><a href="#works">Gallery</a></div></div></div><main id="works"><section><h2 lang="en" style="font:bold 13px Georgia,serif;letter-spacing:3px;color:#e8baba">THE COLLECTION</h2><div class="tabs"><button>All</button><button>Illustrations</button><button>Stories</button></div></section><div id="grid"></div><footer>✦　2026.12.25　·　Merry Christmas　✦</footer></main>
 </div><dialog><button id="close" aria-label="Close">×</button><article></article><div class="pager"><button class="cta" id="previous">Previous</button><span id="count" aria-live="polite"></span><button class="cta" id="next">Next</button></div></dialog>
-<script src="./works.js?v=stories14"></script>
+<script src="./works.js?v=coil1"></script>
 <script>
 const $=s=>document.querySelector(s), list=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join("")
 $('.snow').innerHTML=list(75,()=>`<i style="left:${Math.random()*100}%;padding:${Math.random()*2+.6}px;opacity:.65;animation-duration:${6+Math.random()*12}s;animation-delay:-${Math.random()*18}s"></i>`)
@@ -108,6 +112,7 @@ visible=works.filter(w=>!mode||(mode===((w.text||w.pages)?2:1)))
 
 $('#grid').innerHTML=visible.map(w=>{
 
+ if(w.cover)return '<div class="card"><button class="openWork"><div class="cover bookCover"><img src="'+w.cover+'" alt=""></div><div><small>Story · Mature</small><h3 lang="zh-Hans">'+w.title+'</h3>by '+w.author+'</div></button></div>'
  if(w.pages)return '<div class="card"><button class="openWork"><div class="cover paper excerpt" lang="zh-Hans">诺斯拉酒店明黄的玻璃门开合，两侧门童深鞠躬，酷拉皮卡穿着西装，活动肩膀，慢慢地走下台阶。</div><div><small>Story</small><h3 lang="zh-Hans">'+w.title+'</h3>by '+w.author+'</div></button></div>'
  const cover=w.text?w.text.slice(0,30)+'…':w.images.map((src,i)=>'<img src="'+src+'" alt="'+w.author+' · '+(i+1)+'">').join('')
  const label=w.text?'Story':w.images.length>1?w.images.length+' illustrations':'Illustration'
@@ -125,15 +130,36 @@ function show(w,index=0){
  $('.pager').style.display=visible.length===1 && visible.includes(w) && !w.images ? "none" : ""
  const count=w.images?.length||1
  $('#count').textContent=count>1?(index+1)+' / '+count:''
- dlg.classList.toggle('reading',!!w.pages)
- if(w.pages){
+ dlg.classList.toggle('reading',!!w.text)
+ if(w.text){
 
    $('article').innerHTML='<div class="readerHead"><small>Story</small><h2 lang="zh-Hans">'+w.title+'</h2>by '+w.author+'</div><div class="tools"><button id="switchView">Original pages</button><button id="minus" aria-label="Decrease text size">A−</button><button id="plus" aria-label="Increase text size">A+</button><button id="zoom" hidden>Zoom in</button></div><div class="novel" lang="zh-Hans"></div><div class="sheets" hidden></div>'
    const body=$('.novel'), sheets=$('.sheets')
+   if(w.cover){
+     $('.readerHead small').textContent='Story · Mature'
+     $('#switchView').hidden=true
+     body.innerHTML='<img class="front" src="'+w.cover+'" alt="'+w.title+'"><div class="summary"></div>'
+     $('.summary').textContent=w.summary
+   }
    for(const block of w.text.split(/\n\n/)){
      const el=document.createElement(/^「[一二三]」$/.test(block)?'h3':'p')
      el.textContent=block
      body.append(el)
+   }
+   if(w.notes){
+     const end=document.createElement('div')
+     end.className='endnotes'
+     end.textContent=w.notes
+     body.append(end)
+   }
+   if(w.original){
+     const link=document.createElement('a')
+     link.className='source'
+     link.href=w.original
+     link.textContent='Read on AO3'
+     link.target='_blank'
+     link.rel='noopener noreferrer'
+     body.append(link)
    }
    let size=19
    function resize(delta){
@@ -156,7 +182,7 @@ function show(w,index=0){
    $('#zoom').onclick=e=>{e.target.textContent=sheets.classList.toggle('large')?'Zoom out':'Zoom in'}
  }else $('article').innerHTML=w.text?'<small>Story / '+w.author+'</small><h2>'+w.title+'</h2><p></p>':'<small>Illustration</small><h2>'+w.author+'</h2><img src="'+w.images[index]+'" alt="'+w.author+' · '+(index+1)+'">'
  if(w.url)$('article').insertAdjacentHTML('beforeend',sourceLink(w))
- if(w.text&&!w.pages)$('article p').textContent=w.text
+
  if(!dlg.open)dlg.showModal()
  dlg.scrollTop=0
 }
@@ -283,7 +309,7 @@ async function matches(){
  $('#return').onclick=()=>{book.hidden=true;panel.style.display='grid';reset();stick.focus({preventScroll:true})}
  reset()
 }
-matches().then(()=>{const item=works.find(w=>w.id && w.id===location.hash.slice(1));if(item){document.querySelector("#entry").style.display="none";document.querySelector("#book").hidden=false;tabs[1].click();document.querySelectorAll(".card")[visible.indexOf(item)].scrollIntoView({block:"center"});show(item);return}if(["#stories","#novel"].includes(location.hash)){document.querySelector("#entry").style.display="none";document.querySelector("#book").hidden=false;tabs[2].click();document.querySelector("#works").scrollIntoView();if(location.hash==="#novel")show(works.find(w=>w.pages))}})
+matches().then(()=>{const item=works.find(w=>w.id && w.id===location.hash.slice(1));if(item){document.querySelector("#entry").style.display="none";document.querySelector("#book").hidden=false;tabs[item.text?2:1].click();document.querySelectorAll(".card")[visible.indexOf(item)].scrollIntoView({block:"center"});show(item);return}if(["#stories","#novel"].includes(location.hash)){document.querySelector("#entry").style.display="none";document.querySelector("#book").hidden=false;tabs[2].click();document.querySelector("#works").scrollIntoView();if(location.hash==="#novel")show(works.find(w=>w.pages))}})
 
 const frames=[...document.querySelectorAll('.map img')]
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
