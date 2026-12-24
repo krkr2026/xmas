@@ -106,7 +106,7 @@ dialog.reading{padding:0;background:white;width:min(800px,100vw);max-height:96dv
 <div id="pins"></div></div>
 <div class="actions"><a href="#works">Gallery</a></div></div></div><main id="works"><section><h2 lang="en" style="font:bold 13px Georgia,serif;letter-spacing:3px;color:#e8baba">THE COLLECTION</h2><div class="tabs"><button>All</button><button>Illustrations</button><button>Stories</button></div></section><div id="grid"></div><footer>✦　2026.12.25　·　Merry Christmas　✦</footer></main>
 </div><dialog><button id="close" aria-label="Close">×</button><article></article><div class="pager"><button class="cta" id="previous">Previous</button><span id="count" aria-live="polite"></span><button class="cta" id="next">Next</button></div></dialog>
-<script src="./works.js?v=art19"></script>
+<script src="./works.js?v=mistletoe1"></script>
 <script>
 const $=s=>document.querySelector(s), list=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join("")
 $('.snow').innerHTML=list(75,()=>`<i style="left:${Math.random()*100}%;padding:${Math.random()*2+.6}px;opacity:.65;animation-duration:${6+Math.random()*12}s;animation-delay:-${Math.random()*18}s"></i>`)
@@ -141,6 +141,7 @@ function show(w,index=0,content=null){
    dlg.classList.add('reading')
    $('.pager').style.display='none'
    $('article').innerHTML='<div class="ageNotice"><small>18+ · Adults only</small><h2 lang="zh-Hans">'+w.title+'</h2>by '+w.author+'<p>本篇含成人性描寫，僅限年滿 18 歲的讀者閱讀。</p><button id="leave">返回作品集</button><button class="cta" id="proceed">我已滿 18 歲，繼續閱讀</button><div role="status"></div></div>'
+   if(w.warning) $('.ageNotice p').append(document.createElement('br'),w.warning)
    const enter=$('#proceed')
    $('#leave').onclick=()=>dlg.close()
    enter.onclick=async()=>{
