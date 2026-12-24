@@ -84,6 +84,9 @@ dialog.reading{padding:0;background:white;width:min(800px,100vw);max-height:96dv
 .ageNotice h2{font-size:23px;line-height:1.5;margin:16px 0 8px}
 .ageNotice p{font:17px/1.8 system-ui;margin:24px auto;max-width:22em}
 .ageNotice button{min-height:46px;margin:5px;padding:10px 16px;border-radius:30px;border:1px solid #ac3938}
+
+.cover.set.quartet{display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));aspect-ratio:1;gap:4px}
+.cover.set.quartet img{width:100%;height:100%;min-height:0;object-fit:contain}
 </style>
 <div id="entry"><div id="toy">
 <canvas id="pixel" width="1500" height="1500" aria-hidden="true"></canvas>
@@ -103,7 +106,7 @@ dialog.reading{padding:0;background:white;width:min(800px,100vw);max-height:96dv
 <div id="pins"></div></div>
 <div class="actions"><a href="#works">Gallery</a></div></div></div><main id="works"><section><h2 lang="en" style="font:bold 13px Georgia,serif;letter-spacing:3px;color:#e8baba">THE COLLECTION</h2><div class="tabs"><button>All</button><button>Illustrations</button><button>Stories</button></div></section><div id="grid"></div><footer>✦　2026.12.25　·　Merry Christmas　✦</footer></main>
 </div><dialog><button id="close" aria-label="Close">×</button><article></article><div class="pager"><button class="cta" id="previous">Previous</button><span id="count" aria-live="polite"></span><button class="cta" id="next">Next</button></div></dialog>
-<script src="./works.js?v=whale1"></script>
+<script src="./works.js?v=update4"></script>
 <script>
 const $=s=>document.querySelector(s), list=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join("")
 $('.snow').innerHTML=list(75,()=>`<i style="left:${Math.random()*100}%;padding:${Math.random()*2+.6}px;opacity:.65;animation-duration:${6+Math.random()*12}s;animation-delay:-${Math.random()*18}s"></i>`)
@@ -124,7 +127,7 @@ $('#grid').innerHTML=visible.map(w=>{
  if(w.pages)return '<div class="card"><button class="openWork"><div class="cover paper excerpt" lang="zh-Hans">诺斯拉酒店明黄的玻璃门开合，两侧门童深鞠躬，酷拉皮卡穿着西装，活动肩膀，慢慢地走下台阶。</div><div><small>Story</small><h3 lang="zh-Hans">'+w.title+'</h3>by '+w.author+'</div></button></div>'
  const cover=w.text?w.text.slice(0,30)+'…':w.images.map((src,i)=>'<img src="'+src+'" alt="'+w.author+' · '+(i+1)+'">').join('')
  const label=w.text?'Story':w.images.length>1?w.images.length+' illustrations':'Illustration'
- return '<div class="card"><button class="openWork"><div class="cover '+(w.text?'paper':'set')+'">'+cover+'</div><div><small>'+label+'</small><h3>'+(w.text?w.title:w.author)+'</h3>'+(w.text?'by '+w.author:'')+'</div></button>'+sourceLink(w)+'</div>'
+ return '<div class="card"><button class="openWork"><div class="cover '+(w.text?'paper':w.images.length===4?'set quartet':'set')+'">'+cover+'</div><div><small>'+label+'</small><h3>'+(w.text?w.title:w.author)+'</h3>'+(w.text?'by '+w.author:'')+'</div></button>'+sourceLink(w)+'</div>'
 }).join('')
 document.querySelectorAll('.openWork').forEach((el,i)=>el.onclick=()=>show(visible[i]))
 }
@@ -143,7 +146,7 @@ function show(w,index=0,content=null){
    enter.onclick=async()=>{
      enter.disabled=true
      try{
-       const response=await fetch('./story/black-whale.json')
+       const response=await fetch('./story/'+w.id+'.json')
        if(!response.ok)throw Error()
        const body=await response.json()
        if(dlg.open&&enter.isConnected)show(w,0,body)
