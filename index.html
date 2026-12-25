@@ -87,6 +87,17 @@ dialog.reading{padding:0;background:white;width:min(800px,100vw);max-height:96dv
 
 .cover.set.quartet{display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));aspect-ratio:1;gap:4px}
 .cover.set.quartet img{width:100%;height:100%;min-height:0;object-fit:contain}
+
+.caution strong{font:600 1.5rem serif;letter-spacing:.18em}
+.cover.set.five{display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(6,minmax(0,1fr));aspect-ratio:1.25;gap:3px}
+.five img{grid-column:span 2;width:100%;height:100%;min-height:0;object-fit:contain}
+.five img:nth-child(n+4){grid-column:span 3}
+.letter-container{margin:1.6em 0}
+.envelope-summary{cursor:pointer;text-align:center;color:#862633;padding:1em;background:#f8efdf;border:1px solid #dcc7ae}
+.envelope-summary:before{content:'✉　開啟信件'}
+details[open]>.envelope-summary:before{content:'收起信件'}
+.letter-paper{padding:1em;background:#fff9ef}
+.letter-signature{text-align:right}
 </style>
 <div id="entry"><div id="toy">
 <canvas id="pixel" width="1500" height="1500" aria-hidden="true"></canvas>
@@ -106,7 +117,7 @@ dialog.reading{padding:0;background:white;width:min(800px,100vw);max-height:96dv
 <div id="pins"></div></div>
 <div class="actions"><a href="#works">Gallery</a></div></div></div><main id="works"><section><h2 lang="en" style="font:bold 13px Georgia,serif;letter-spacing:3px;color:#e8baba">THE COLLECTION</h2><div class="tabs"><button>All</button><button>Illustrations</button><button>Stories</button></div></section><div id="grid"></div><footer>✦　2026.12.25　·　Merry Christmas　✦</footer></main>
 </div><dialog><button id="close" aria-label="Close">×</button><article></article><div class="pager"><button class="cta" id="previous">Previous</button><span id="count" aria-live="polite"></span><button class="cta" id="next">Next</button></div></dialog>
-<script src="./works.js?v=mistletoe1"></script>
+<script src="./works.js?v=update5"></script>
 <script>
 const $=s=>document.querySelector(s), list=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join("")
 $('.snow').innerHTML=list(75,()=>`<i style="left:${Math.random()*100}%;padding:${Math.random()*2+.6}px;opacity:.65;animation-duration:${6+Math.random()*12}s;animation-delay:-${Math.random()*18}s"></i>`)
@@ -122,12 +133,14 @@ visible=works.filter(w=>!mode||(mode===((w.text||w.adult)?2:1)))
 
 $('#grid').innerHTML=visible.map(w=>{
 
+ if(w.sensitive)return '<div class="card"><button class="openWork"><div class="cover restricted caution"><strong>敏感內容</strong>Content warning</div><div><small>Illustration</small><h3>'+w.author+'</h3></div></button></div>'
+ if(w.formatted&&!w.adult)return '<div class="card"><button class="openWork"><div class="cover paper excerpt" lang="zh-Hans">'+w.summary.slice(0,35)+'…</div><div><small>Story · '+w.rating+'</small><h3 lang="zh-Hans">'+w.title+'</h3>by '+w.author+'</div></button></div>'
  if(w.adult)return '<div class="card"><button class="openWork"><div class="cover restricted"><strong>18+</strong>成人向 · Adults only</div><div><small>Story · 18+</small><h3 lang="zh-Hans">'+w.title+'</h3>by '+w.author+'</div></button></div>'
  if(w.cover)return '<div class="card"><button class="openWork"><div class="cover bookCover"><img src="'+w.cover+'" alt=""></div><div><small>Story · Mature</small><h3 lang="zh-Hans">'+w.title+'</h3>by '+w.author+'</div></button></div>'
  if(w.pages)return '<div class="card"><button class="openWork"><div class="cover paper excerpt" lang="zh-Hans">诺斯拉酒店明黄的玻璃门开合，两侧门童深鞠躬，酷拉皮卡穿着西装，活动肩膀，慢慢地走下台阶。</div><div><small>Story</small><h3 lang="zh-Hans">'+w.title+'</h3>by '+w.author+'</div></button></div>'
  const cover=w.text?w.text.slice(0,30)+'…':w.images.map((src,i)=>'<img src="'+src+'" alt="'+w.author+' · '+(i+1)+'">').join('')
  const label=w.text?'Story':w.images.length>1?w.images.length+' illustrations':'Illustration'
- return '<div class="card"><button class="openWork"><div class="cover '+(w.text?'paper':w.images.length===4?'set quartet':'set')+'">'+cover+'</div><div><small>'+label+'</small><h3>'+(w.text?w.title:w.author)+'</h3>'+(w.text?'by '+w.author:'')+'</div></button>'+sourceLink(w)+'</div>'
+ return '<div class="card"><button class="openWork"><div class="cover '+(w.text?'paper':w.images.length===5?'set five':w.images.length===4?'set quartet':'set')+'">'+cover+'</div><div><small>'+label+'</small><h3>'+(w.text?w.title:w.author)+'</h3>'+(w.text?'by '+w.author:'')+'</div></button>'+sourceLink(w)+'</div>'
 }).join('')
 document.querySelectorAll('.openWork').forEach((el,i)=>el.onclick=()=>show(visible[i]))
 }
@@ -136,6 +149,19 @@ function sourceLink(w){
 }
 let slide=0
 function show(w,index=0,content=null){
+ if(w.sensitive&&!content){
+   current=w
+   slide=0
+   dlg.classList.add('reading')
+   $('.pager').style.display='none'
+   $('article').innerHTML='<div class="ageNotice"><small>Content warning</small><h2>敏感內容</h2>by '+w.author+'<p>這張插圖含親密姿勢與裸露肌膚，請斟酌觀看。</p><button id="leave">返回作品集</button><button class="cta" id="reveal">確認查看</button></div>'
+   $('#leave').onclick=()=>dlg.close()
+   $('#reveal').onclick=()=>{show(w,0,{});$('#close').focus({preventScroll:true})}
+   if(!dlg.open)dlg.showModal()
+   dlg.scrollTop=0
+   $('#leave').focus()
+   return
+ }
  if(w.adult&&!content){
    current=w
    dlg.classList.add('reading')
@@ -172,13 +198,14 @@ function show(w,index=0,content=null){
 
    $('article').innerHTML='<div class="readerHead"><small>Story</small><h2 lang="zh-Hans">'+w.title+'</h2>by '+w.author+'</div><div class="tools"><button id="switchView">Original pages</button><button id="minus" aria-label="Decrease text size">A−</button><button id="plus" aria-label="Increase text size">A+</button><button id="zoom" hidden>Zoom in</button></div><div class="novel" lang="zh-Hans"></div><div class="sheets" hidden></div>'
    const body=$('.novel'), sheets=$('.sheets')
-   if(w.cover||w.adult){
-     $('.readerHead small').textContent=w.adult?'Story · 18+':'Story · Mature'
+   if(w.cover||w.adult||w.formatted){
+     $('.readerHead small').textContent=w.adult?'Story · 18+':'Story · '+(w.rating||'Mature')
      $('#switchView').hidden=true
-     body.innerHTML=w.adult?'<div class="summary"></div>':'<img class="front" src="'+w.cover+'" alt="'+w.title+'"><div class="summary"></div>'
+     body.innerHTML=!w.cover?'<div class="summary"></div>':'<img class="front" src="'+w.cover+'" alt="'+w.title+'"><div class="summary"></div>'
      $('.summary').textContent=w.summary
    }
-   for(const block of w.text.split(/\n\n/)){
+   if(w.markup)body.insertAdjacentHTML('beforeend',w.markup)
+   else for(const block of w.text.split(/\n\n/)){
      const el=document.createElement(/^「[一二三]」$/.test(block)?'h3':'p')
      el.textContent=block
      body.append(el)
